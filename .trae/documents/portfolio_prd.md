@@ -53,6 +53,11 @@ flowchart TD
   - 正文：干净、略带噪点的 monospace 字体
 - **布局风格**：非常规非对称布局，强调视觉冲击力
 - **氛围**：后室 (Backrooms) 阈限空间感，安静中带点诡异
+- **立体感**：
+  - 使用阴影、光影变化增强写实感
+  - 眼睛具有体积感和光影层次
+  - 血痕有厚度和自然的流淌纹理
+  - 背景使用轻微的透视和深度
 
 ### 4.2 Page Design Overview
 | Page Name | Module Name | UI Elements |
