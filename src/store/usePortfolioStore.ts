@@ -31,9 +31,9 @@ interface PortfolioStore {
 }
 
 const initialEyeStateData: EyeStateData = {
-  openRatio: 0,
-  pupilSize: 0.3,
-  bloodFlowSpeed: 0,
+  openRatio: 0.7,
+  pupilSize: 0.5,
+  bloodFlowSpeed: 0.8,
   glitchIntensity: 0,
 };
 

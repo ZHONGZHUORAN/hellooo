@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { OrbitControls, Float, Text } from '@react-three/drei';
-import * as THREE from 'three';
-import { usePortfolioStore } from '@/store/usePortfolioStore';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import type { PortfolioItem } from '@/types';
 
 const mockPortfolioItems: PortfolioItem[] = [
@@ -11,7 +8,7 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'Interactive Installation',
     category: 'interaction',
     description: 'An immersive interactive experience',
-    thumbnailUrl: 'https://picsum.photos/seed/1/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/1/400/300',
     fullImageUrl: 'https://picsum.photos/seed/1/800/600',
     year: 2024,
     tags: ['Interactive', 'Installation'],
@@ -21,7 +18,7 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'Product Design',
     category: 'product',
     description: 'Ergonomic product design',
-    thumbnailUrl: 'https://picsum.photos/seed/2/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/2/400/300',
     fullImageUrl: 'https://picsum.photos/seed/2/800/600',
     year: 2024,
     tags: ['Product', 'Ergonomic'],
@@ -31,7 +28,7 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'Visual Identity',
     category: 'visual',
     description: 'Brand identity design',
-    thumbnailUrl: 'https://picsum.photos/seed/3/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/3/400/300',
     fullImageUrl: 'https://picsum.photos/seed/3/800/600',
     year: 2023,
     tags: ['Branding', 'Identity'],
@@ -41,7 +38,7 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'Personal Project',
     category: 'self-expression',
     description: 'Experimental art piece',
-    thumbnailUrl: 'https://picsum.photos/seed/4/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/4/400/300',
     fullImageUrl: 'https://picsum.photos/seed/4/800/600',
     year: 2024,
     tags: ['Art', 'Experimental'],
@@ -51,7 +48,7 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'UI/UX Design',
     category: 'interaction',
     description: 'Mobile app interface',
-    thumbnailUrl: 'https://picsum.photos/seed/5/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/5/400/300',
     fullImageUrl: 'https://picsum.photos/seed/5/800/600',
     year: 2024,
     tags: ['UI', 'UX', 'Mobile'],
@@ -61,131 +58,77 @@ const mockPortfolioItems: PortfolioItem[] = [
     title: 'Furniture Design',
     category: 'product',
     description: 'Sustainable furniture',
-    thumbnailUrl: 'https://picsum.photos/seed/6/300/200',
+    thumbnailUrl: 'https://picsum.photos/seed/6/400/300',
     fullImageUrl: 'https://picsum.photos/seed/6/800/600',
     year: 2023,
     tags: ['Furniture', 'Sustainable'],
   },
 ];
 
-function PhotoCard({ item, index, total }: { item: PortfolioItem; index: number; total: number }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  const [texture, setTexture] = useState<THREE.Texture | null>(null);
-  
-  useEffect(() => {
-    const loader = new THREE.TextureLoader();
-    loader.load(item.thumbnailUrl, (loadedTexture) => {
-      loadedTexture.colorSpace = THREE.SRGBColorSpace;
-      setTexture(loadedTexture);
-    });
-  }, [item.thumbnailUrl]);
-
-  const angle = (index / total) * Math.PI * 2 - Math.PI / 2;
-  const radius = 5;
-  const x = Math.cos(angle) * radius;
-  const z = Math.sin(angle) * radius;
-  const y = Math.sin(angle * 2) * 0.5;
-
-  useFrame((_state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += delta * 0.05;
-    }
+function GalleryItem({ item, index }: { item: PortfolioItem; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
   });
 
+  const baseDelay = index * 0.15;
+  const x = useTransform(scrollYProgress, [0, baseDelay, baseDelay + 0.6, baseDelay + 0.8, 1], ['150%', '150%', '0%', '-50%', '-200%']);
+  const opacity = useTransform(scrollYProgress, [baseDelay, baseDelay + 0.1, baseDelay + 0.5, baseDelay + 0.7, 1], [0, 1, 1, 0.5, 0]);
+  const scale = useTransform(scrollYProgress, [baseDelay, baseDelay + 0.15, baseDelay + 0.5, baseDelay + 0.7, 1], [0.6, 1, 1, 0.9, 0.5]);
+
   return (
-    <Float speed={2} rotationIntensity={0.5} floatIntensity={2}>
-      <mesh ref={meshRef} position={[x, y, z]}>
-        <planeGeometry args={[1.5, 1, 1]} />
-        <meshStandardMaterial 
-          map={texture} 
-          roughness={0.8}
-          metalness={0.2}
-          transparent
-          opacity={texture ? 1 : 0.3}
-        />
-        <meshStandardMaterial 
-          attach="material-1"
-          color="#1a1a1a"
-          roughness={1}
-          metalness={0}
-        />
-        <Text
-          position={[0, -0.8, 0]}
-          fontSize={0.15}
-          color="#ff2222"
-          anchorX="center"
-          anchorY="middle"
-        >
-          {item.title}
-        </Text>
-      </mesh>
-    </Float>
+    <motion.div
+      ref={ref}
+      className="absolute top-1/2 -translate-y-1/2"
+      style={{
+        x,
+        opacity,
+        scale,
+      }}
+    >
+      <div className="relative group cursor-pointer">
+        <div className="relative overflow-hidden">
+          <img
+            src={item.thumbnailUrl}
+            alt={item.title}
+            className="w-80 h-60 object-cover transition-transform duration-500 group-hover:scale-110"
+            loading="lazy"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+          <div className="absolute inset-0 border-2 border-transparent group-hover:border-blood-red transition-colors duration-300" />
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 p-4">
+          <h3 className="text-white font-bold text-lg mb-1">{item.title}</h3>
+          <p className="text-gray-400 text-sm">{item.category.toUpperCase()}</p>
+        </div>
+      </div>
+    </motion.div>
   );
-}
-
-function Environment() {
-  return (
-    <>
-      <ambientLight intensity={0.2} />
-      <pointLight position={[10, 10, 10]} intensity={1} />
-      <pointLight position={[-10, -10, -10]} intensity={0.5} color="#8b0000" />
-      
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3, 0]}>
-        <ringGeometry args={[4, 6, 64]} />
-        <meshBasicMaterial color="#1a0000" side={THREE.DoubleSide} transparent opacity={0.3} />
-      </mesh>
-      
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.1, 0]}>
-        <ringGeometry args={[6, 8, 64]} />
-        <meshBasicMaterial color="#0a0000" side={THREE.DoubleSide} transparent opacity={0.5} />
-      </mesh>
-    </>
-  );
-}
-
-function CameraController() {
-  const { scrollProgress } = usePortfolioStore();
-  
-  useFrame((state) => {
-    const targetY = -scrollProgress * 2;
-    state.camera.position.y += (targetY - state.camera.position.y) * 0.05;
-    state.camera.lookAt(0, 0, 0);
-  });
-
-  return null;
 }
 
 export function PhotoWall() {
   return (
-    <div className="w-full h-screen bg-backrooms relative overflow-hidden">
-      <Canvas 
-        camera={{ position: [0, 0, 8], fov: 60 }}
-        gl={{ antialias: true }}
-      >
-        <color attach="background" args={['#0a0a0a']} />
-        <Environment />
-        <CameraController />
-        <OrbitControls 
-          enableZoom={true} 
-          enablePan={false}
-          minDistance={5}
-          maxDistance={15}
-        />
-        {mockPortfolioItems.map((item, index) => (
-          <PhotoCard 
-            key={item.id} 
-            item={item} 
-            index={index} 
-            total={mockPortfolioItems.length}
-          />
-        ))}
-      </Canvas>
-      
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center">
-        <p className="text-gray-500 text-sm font-mono animate-pulse">
-          Scroll to explore...
-        </p>
+    <section className="w-full h-screen bg-backrooms relative overflow-hidden">
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-r from-backrooms via-transparent to-backrooms z-10" />
+        
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative w-full h-full overflow-hidden">
+            {mockPortfolioItems.map((item, index) => (
+              <GalleryItem
+                key={item.id}
+                item={item}
+                index={index}
+              />
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+      
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 text-center z-20">
+        <p className="text-gray-600 text-xs font-mono">Scroll to explore...</p>
+      </div>
+    </section>
   );
 }
