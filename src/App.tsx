@@ -4,6 +4,7 @@ import { PhotoWall } from '@/components/PhotoWall';
 import { AboutSection } from '@/components/AboutSection';
 import { EffectsLayer } from '@/components/EffectsLayer';
 import { CustomCursor } from '@/components/CustomCursor';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 
 function WelcomeSection() {
@@ -60,6 +61,31 @@ function WelcomeSection() {
   );
 }
 
+function FallbackGallery() {
+  return (
+    <div className="w-full h-screen bg-backrooms flex items-center justify-center relative overflow-hidden">
+      <div className="absolute inset-0 opacity-20">
+        <div className="grid grid-cols-3 gap-4 p-8">
+          {[...Array(9)].map((_, i) => (
+            <div
+              key={i}
+              className="aspect-video bg-gray-800 rounded-lg animate-pulse"
+            />
+          ))}
+        </div>
+      </div>
+      <div className="relative z-10 text-center">
+        <p className="text-gray-500 text-lg font-mono mb-4">
+          3D Gallery
+        </p>
+        <p className="text-gray-600 text-sm font-mono">
+          Scroll to continue...
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   return (
     <div className="min-h-screen bg-backrooms text-white">
@@ -67,7 +93,9 @@ function App() {
       <EffectsLayer />
       
       <WelcomeSection />
-      <PhotoWall />
+      <ErrorBoundary fallback={<FallbackGallery />}>
+        <PhotoWall />
+      </ErrorBoundary>
       <AboutSection />
     </div>
   );
